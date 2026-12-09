@@ -27,6 +27,8 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 [ -f "results/$date.hf.jsonl" ] && grep '}$' "results/$date.hf.jsonl" > "$tmp/hf" || : > "$tmp/hf"
 # cle.sh (relevé 4 on): who holds the key of each door, and its previous state.
 [ -f "results/$date.cle.jsonl" ] && grep '}$' "results/$date.cle.jsonl" > "$tmp/cle" || : > "$tmp/cle"
+# mail.sh on mesa.black (relevé 3, measured again on 8 December): our own mail.
+[ -f "results/$date.self.mail.jsonl" ] && grep '}$' "results/$date.self.mail.jsonl" > "$tmp/self.mail" || : > "$tmp/self.mail"
 # tiers.sh (relevé 6 on): the third parties each home page loads, sealed or not.
 [ -f "results/$date.tiers.jsonl" ] && grep '}$' "results/$date.tiers.jsonl" > "$tmp/tiers" || : > "$tmp/tiers"
 for f in cost self.cost; do
@@ -48,6 +50,7 @@ done
           --slurpfile cle "$tmp/cle" \
           --slurpfile tiers "$tmp/tiers" \
           --slurpfile sp "results/$date.self.csp.jsonl" \
+          --slurpfile sm "$tmp/self.mail" \
           --arg date "$date" '
         # cost.sh runs apart, one host at a time: its figures join here.
         ($c | map({(.host): {cost}}) | add // {}) as $cost
@@ -62,7 +65,8 @@ done
         | ($r | map({(.host): (. + ($cost[.host] // {cost: null}) + ($page[.host] // {page: null}) + ($aiBy[.host] // {}) + ($hfBy[.host] // {}) + ($mailBy[.host] // {}) + ($cleBy[.host] // {}) + ($tiersBy[.host] // {}))}) | add) as $by
         | {date: $date,
            meta: ($m[0] // {}),
-           self: ($self[0] + {cost: ($sc[0].cost // null), page: ($sp[0] | del(.host))}),
+           self: ($self[0] + {cost: ($sc[0].cost // null), page: ($sp[0] | del(.host))}
+               + (if ($sm | length) > 0 then {mail: $sm[0].mail} else {} end)),
            groups: [$d[0].groups[] | {key, label, entries: [.entries[] | . + ($by[.host] // {reachable:false})
                | if (.mail? and ((.mail.mx // []) | length) > 0 and ($tlsBy | length) > 0) then .mail.tls = ($tlsBy[.mail.mx[0]] // null) else . end]}]}'
     printf ';\n'

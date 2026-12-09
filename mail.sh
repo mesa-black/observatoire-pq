@@ -45,6 +45,7 @@ case "$mx" in
     *mail.ovh.net*|*ovh.net*) provider=ovhcloud ;;
     *gandi.net*) provider=gandi ;;
     *protonmail.ch*) provider=proton ;;
+    *mail.icloud.com*) provider=apple ;;
     *trendmicro*|*tmes.*) provider=trendmicro ;;
     *barracudanetworks.com*) provider=barracuda ;;
     *vadesecure.com*|*vade*) provider=vade ;;
