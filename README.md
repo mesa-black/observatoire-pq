@@ -20,8 +20,7 @@ It measures façades: one public HTTPS host per organisation. Nothing behind it.
     podman run --rm localhost/observatoire-pq mesa.black > results/$d.self.jsonl
     podman run --rm --entrypoint sh localhost/observatoire-pq /csp.sh mesa.black > results/$d.self.csp.jsonl
     podman run --rm --entrypoint sh localhost/observatoire-pq /cost.sh mesa.black > results/$d.self.cost.jsonl
-    ./build.sh            # -> site/data.js
-    open site/index.html
+    ./build.sh            # -> site/data.js, the reference data for the application's parity test
 
 - `domains.json`: the list, one host per organisation, and why that host. An
   entry may carry its own data lifetime (`life`) and a sourced line of context (`fact`).
@@ -29,3 +28,7 @@ It measures façades: one public HTTPS host per organisation. Nothing behind it.
 - `cost.sh`: one host -> the handshake time, hybrid against X25519, best of ten each.
 - `csp.sh`: one host -> the home page's Content-Security-Policy, security headers and third-party scripts.
 - `results/`: one file per measurement day, never rewritten.
+
+The page itself left `site/` on 16 December 2026: it is designed and edited in
+the application (`../observatoire`), which no longer syncs from here. `site/`
+stays as it was then, a local look at the data, older than the published page.
