@@ -68,7 +68,10 @@ if [ -n "$first" ]; then
     [ "$tlsa" -gt 0 ] && validated TLSA "_25._tcp.$first" && dane=1
 fi
 ds=0; validated SOA "$apex" && ds=1
-dmarc=$(q TXT "_dmarc.$apex" | tr -d '"' | tr 'A-Z' 'a-z' | sed -n 's/.*p=\([a-z]*\).*/\1/p' | head -1)
+# The first p= tag itself, one tag per line: a greedy '.*p=' took the
+# subdomain policy (sp=) when it came after (cyber.gouv.fr: p=reject; sp=none),
+# and the last p= of a record that has two (nw-groupe.com).
+dmarc=$(q TXT "_dmarc.$apex" | tr -d '"' | tr 'A-Z' 'a-z' | tr ';' '\n' | sed -n 's/^ *p=\([a-z]*\).*/\1/p' | head -1)
 spf=$(q TXT "$apex" | tr -d '"' | tr 'A-Z' 'a-z' | grep '^v=spf1' | grep -oE '[-~?+]all' | head -1)
 
 # Who announces the first exchanger's address (Team Cymru, as probe.sh does):
